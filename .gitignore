@@ -1,0 +1,15 @@
+# secrets and generated files: never commit these
+.env
+configuration/mosquitto/config/passwd
+firmware/src/config.h
+firmware/.pio/
+# Home Assistant writes logins, tokens and its database into this folder
+homeassistant/.storage/
+homeassistant/secrets.yaml
+homeassistant/*.db
+homeassistant/*.db-*
+homeassistant/*.log*
+homeassistant/.cloud/
+homeassistant/.HA_VERSION
+homeassistant/home-assistant.log*
+node_modules/

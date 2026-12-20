@@ -1,0 +1,35 @@
+# Add to Home Assistant's configuration.yaml (the broker itself is added in the UI).
+# Replace <APP_ID> and <DEV_EUI> with the values shown in ChirpStack.
+mqtt:
+  sensor:
+    - name: "Soil moisture"
+      unique_id: soil_node_moisture
+      state_topic: "application/<APP_ID>/device/<DEV_EUI>/event/up"
+      value_template: "{{ value_json.object.moisture }}"
+      unit_of_measurement: "%"
+      state_class: measurement
+    - name: "Soil raw reading"
+      unique_id: soil_node_raw
+      state_topic: "application/<APP_ID>/device/<DEV_EUI>/event/up"
+      value_template: "{{ value_json.object.raw }}"
+      state_class: measurement
+    - name: "LoRa RSSI"
+      unique_id: soil_node_rssi
+      state_topic: "application/<APP_ID>/device/<DEV_EUI>/event/up"
+      value_template: "{{ value_json.rxInfo[0].rssi }}"
+      unit_of_measurement: "dBm"
+      device_class: signal_strength
+      state_class: measurement
+    - name: "LoRa SNR"
+      unique_id: soil_node_snr
+      state_topic: "application/<APP_ID>/device/<DEV_EUI>/event/up"
+      value_template: "{{ value_json.rxInfo[0].snr }}"
+      unit_of_measurement: "dB"
+      state_class: measurement
+  binary_sensor:
+    - name: "Irrigation relay"
+      unique_id: soil_node_relay
+      state_topic: "application/<APP_ID>/device/<DEV_EUI>/event/up"
+      value_template: "{{ value_json.object.relay }}"
+      payload_on: "on"
+      payload_off: "off"

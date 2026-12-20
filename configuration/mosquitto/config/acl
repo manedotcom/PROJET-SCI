@@ -1,0 +1,16 @@
+# One block per user. A user can only touch the topics listed under it.
+
+# ChirpStack network server: gateway traffic and every application topic
+user chirpstack
+topic readwrite eu433/gateway/#
+topic readwrite application/#
+
+# Gateway Bridge: gateway traffic only
+user bridge
+topic readwrite eu433/gateway/#
+
+# Home Assistant: read uplinks, write irrigation commands, nothing else
+user homeassistant
+topic read application/+/device/+/event/up
+topic write application/+/device/+/command/down
+topic readwrite homeassistant/status

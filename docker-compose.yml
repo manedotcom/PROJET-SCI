@@ -1,0 +1,101 @@
+# Smart irrigation server stack. Start with: docker compose up -d
+services:
+  chirpstack:
+    image: chirpstack/chirpstack:4
+    command: -c /etc/chirpstack
+    restart: unless-stopped
+    volumes:
+      - ./configuration/chirpstack:/etc/chirpstack
+    depends_on:
+      - postgres
+      - mosquitto
+      - redis
+    environment:
+      - MQTT_BROKER_HOST=mosquitto
+      - REDIS_HOST=redis
+      - POSTGRESQL_HOST=postgres
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - CHIRPSTACK_API_SECRET=${CHIRPSTACK_API_SECRET}
+      - MQTT_USER=${MQTT_CHIRPSTACK_USER}
+      - MQTT_PASSWORD=${MQTT_CHIRPSTACK_PASSWORD}
+    ports:
+      - "8080:8080"                 # ChirpStack web interface
+
+  chirpstack-gateway-bridge:
+    image: chirpstack/chirpstack-gateway-bridge:4
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:1700:1700/udp"   # only the forwarder on this Pi may reach it
+    volumes:
+      - ./configuration/chirpstack-gateway-bridge:/etc/chirpstack-gateway-bridge
+    environment:
+      - INTEGRATION__MQTT__EVENT_TOPIC_TEMPLATE=eu433/gateway/{{ .GatewayID }}/event/{{ .EventType }}
+      - INTEGRATION__MQTT__STATE_TOPIC_TEMPLATE=eu433/gateway/{{ .GatewayID }}/state/{{ .StateType }}
+      - INTEGRATION__MQTT__COMMAND_TOPIC_TEMPLATE=eu433/gateway/{{ .GatewayID }}/command/#
+      - INTEGRATION__MQTT__AUTH__GENERIC__USERNAME=${MQTT_BRIDGE_USER}
+      - INTEGRATION__MQTT__AUTH__GENERIC__PASSWORD=${MQTT_BRIDGE_PASSWORD}
+    depends_on:
+      - mosquitto
+
+  postgres:
+    image: postgres:14-alpine
+    restart: unless-stopped
+    volumes:
+      - ./configuration/postgresql/initdb:/docker-entrypoint-initdb.d
+      - postgresqldata:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_USER=chirpstack
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=chirpstack
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --save 300 1 --save 60 100 --appendonly no
+    volumes:
+      - redisdata:/data
+
+  mosquitto:
+    image: eclipse-mosquitto:2
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:1883:1883"       # for tools on this Pi only; containers use mosquitto:1883
+    volumes:
+      - ./configuration/mosquitto/config:/mosquitto/config
+      - mosquittodata:/mosquitto/data
+
+  influxdb:
+    image: influxdb:2
+    restart: unless-stopped
+    ports:
+      - "8086:8086"                 # InfluxDB web interface
+    volumes:
+      - influxdbdata:/var/lib/influxdb2
+      - influxdbconfig:/etc/influxdb2
+    environment:
+      - DOCKER_INFLUXDB_INIT_MODE=setup
+      - DOCKER_INFLUXDB_INIT_USERNAME=${INFLUXDB_USER}
+      - DOCKER_INFLUXDB_INIT_PASSWORD=${INFLUXDB_PASSWORD}
+      - DOCKER_INFLUXDB_INIT_ORG=${INFLUXDB_ORG}
+      - DOCKER_INFLUXDB_INIT_BUCKET=${INFLUXDB_BUCKET}
+      - DOCKER_INFLUXDB_INIT_ADMIN_TOKEN=${INFLUXDB_TOKEN}
+
+  homeassistant:
+    image: ghcr.io/home-assistant/home-assistant:2026.12.2   # or newer; never older
+    restart: unless-stopped
+    ports:
+      - "8123:8123"                 # Home Assistant web interface
+    volumes:
+      - ./homeassistant:/config
+    environment:
+      - TZ=${TZ}
+    depends_on:
+      - mosquitto
+      - influxdb
+
+volumes:
+  postgresqldata:
+  redisdata:
+  mosquittodata:
+  influxdbdata:
+  influxdbconfig:

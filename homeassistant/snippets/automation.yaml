@@ -1,0 +1,29 @@
+# Settings > Automations > Create > Edit in YAML. Entity names must match yours.
+alias: Irrigate when the soil is dry
+description: Below 30 percent, start the pump for 10 s over LoRa and alert.
+mode: single
+triggers:
+  - trigger: numeric_state
+    entity_id: sensor.soil_moisture
+    below: 30
+conditions:
+  - condition: state
+    entity_id: binary_sensor.irrigation_relay
+    state: "off"
+actions:
+  - action: mqtt.publish
+    data:
+      topic: "application/<APP_ID>/device/<DEV_EUI>/command/down"
+      payload: '{"devEui": "<DEV_EUI>", "confirmed": false, "fPort": 10, "object": {"relay": "on", "seconds": 10}}'
+  - action: notify.send_message
+    target:
+      entity_id: notify.<telegram_entity>
+    data:
+      message: "Soil moisture is {{ states('sensor.soil_moisture') }} %. Irrigation started for 10 s."
+  - action: notify.send_message
+    target:
+      entity_id: notify.<email_entity>
+    data:
+      title: "Irrigation started"
+      message: "Soil moisture is {{ states('sensor.soil_moisture') }} %. The pump was started for 10 s."
+  - delay: "00:10:00"

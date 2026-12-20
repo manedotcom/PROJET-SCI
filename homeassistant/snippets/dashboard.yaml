@@ -1,0 +1,30 @@
+# Dashboard > Edit > Raw configuration editor: add this view.
+title: Irrigation
+path: irrigation
+cards:
+  - type: gauge
+    entity: sensor.soil_moisture
+    name: Soil moisture
+    min: 0
+    max: 100
+    severity:
+      red: 0
+      yellow: 30
+      green: 50
+  - type: entities
+    title: Node and link
+    entities:
+      - entity: binary_sensor.irrigation_relay
+        name: Pump relay
+      - entity: sensor.lora_rssi
+        name: Signal strength (RSSI)
+      - entity: sensor.lora_snr
+        name: Signal quality (SNR)
+      - entity: sensor.soil_raw_reading
+        name: Raw sensor reading
+  - type: history-graph
+    title: Last 24 hours
+    hours_to_show: 24
+    entities:
+      - entity: sensor.soil_moisture
+      - entity: binary_sensor.irrigation_relay

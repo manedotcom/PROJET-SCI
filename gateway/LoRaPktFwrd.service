@@ -1,0 +1,18 @@
+# Reference copy of the unit that `make install` puts in /lib/systemd/system.
+# Do not edit that one: use LoRaPktFwrd.override.conf instead.
+[Unit]
+Description=LoRa Packet Forwarder
+After=multi-user.target network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/etc/LoRaPacketForwarder
+ExecStart=/usr/bin/LoRaPktFwrd -c /etc/LoRaPacketForwarder/config.json
+User=root
+KillMode=process
+Restart=on-failure
+TimeoutStopSec=20
+
+[Install]
+WantedBy=multi-user.target
+Alias=LoRaPktFwrd.service

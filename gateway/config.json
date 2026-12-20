@@ -1,0 +1,36 @@
+{
+  "ic_model": "SX1278",
+
+  "spi_speed_hz": 2000000,
+  "spi_port": 0,
+  "spi_channel": 0,
+
+  "pin_nss_cs": 3,
+  "pin_dio0": 6,
+  "pin_dio1": 5,
+  "pin_rest": 0,
+
+  "spreading_factor": 7,
+  "carrier_frequency_mhz": 433.175,
+  "bandwidth_khz": 125.0,
+  "coding_rate": 5,
+  "sync_word": 52,
+  "preamble_length": 8,
+
+  "latitude": 0.0,
+  "longtitude": 0.0,
+  "altitude_meters": 10,
+
+  "platform_definition": "1chan_uplink_pkt_fwd",
+  "platform_email": "team@example.com",
+  "platform_description": "ICS irrigation single-channel gateway",
+
+  "servers": [
+    {
+      "address": "127.0.0.1",
+      "port": 1700,
+      "recv_timeout_ms": 500,
+      "enabled": true
+    }
+  ]
+}
