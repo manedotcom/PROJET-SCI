@@ -11,5 +11,19 @@ homeassistant/*.db-*
 homeassistant/*.log*
 homeassistant/.cloud/
 homeassistant/.HA_VERSION
+# Local Home Assistant runtime, including the isolated M6 test copy
+homeassistant/configuration.yaml
+homeassistant/automations.yaml
+homeassistant/scripts.yaml
+homeassistant/scenes.yaml
+homeassistant/blueprints/
+homeassistant/tts/
+homeassistant/.uuid
+homeassistant/.ha_run.lock
+homeassistant/m6-local/
+homeassistant/.cache/
+homeassistant/.deps/
+homeassistant/deps/
 homeassistant/home-assistant.log*
 node_modules/
+scripts/__pycache__/
