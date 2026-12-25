@@ -5,31 +5,39 @@ mqtt:
     - name: "Soil moisture"
       unique_id: soil_node_moisture
       state_topic: "application/<APP_ID>/device/<DEV_EUI>/event/up"
-      value_template: "{{ value_json.object.moisture }}"
+      value_template: >-
+        {% set obj = (value_json | default({})).object | default({}) %}
+        {% set moisture = obj.moisture | default(none) %}
+        {{ moisture if moisture is number and moisture is not boolean
+           and 0 <= moisture <= 100 and obj.relay | default('') in ['on', 'off'] else none }}
       unit_of_measurement: "%"
       state_class: measurement
     - name: "Soil raw reading"
       unique_id: soil_node_raw
       state_topic: "application/<APP_ID>/device/<DEV_EUI>/event/up"
-      value_template: "{{ value_json.object.raw }}"
+      value_template: "{{ value_json.object.raw | default(none) if value_json is defined and value_json.object is defined else none }}"
       state_class: measurement
     - name: "LoRa RSSI"
       unique_id: soil_node_rssi
       state_topic: "application/<APP_ID>/device/<DEV_EUI>/event/up"
-      value_template: "{{ value_json.rxInfo[0].rssi }}"
+      value_template: "{{ value_json.rxInfo[0].rssi | default(none) if value_json is defined and value_json.rxInfo | default([]) else none }}"
       unit_of_measurement: "dBm"
       device_class: signal_strength
       state_class: measurement
     - name: "LoRa SNR"
       unique_id: soil_node_snr
       state_topic: "application/<APP_ID>/device/<DEV_EUI>/event/up"
-      value_template: "{{ value_json.rxInfo[0].snr }}"
+      value_template: "{{ value_json.rxInfo[0].snr | default(none) if value_json is defined and value_json.rxInfo | default([]) else none }}"
       unit_of_measurement: "dB"
       state_class: measurement
   binary_sensor:
     - name: "Irrigation relay"
       unique_id: soil_node_relay
+      # An unchanged OFF report must still be visible to the crossing guard.
+      force_update: true
       state_topic: "application/<APP_ID>/device/<DEV_EUI>/event/up"
-      value_template: "{{ value_json.object.relay }}"
+      value_template: >-
+        {% set obj = (value_json | default({})).object | default({}) %}
+        {{ obj.relay if obj.relay | default('') in ['on', 'off'] else none }}
       payload_on: "on"
       payload_off: "off"
