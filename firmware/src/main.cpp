@@ -9,6 +9,7 @@
 #include <esp_timer.h>
 #include <RadioLib.h>
 #include "config.h"
+#include "payload.h"
 
 // ------------------------------------------------------------------ radio objects
 SX1278 radio = new Module(PIN_NSS, PIN_DIO0, PIN_RST, PIN_DIO1);
@@ -96,8 +97,7 @@ uint16_t readMoistureRaw() {
 }
 
 uint8_t readMoisturePercent(uint16_t raw) {
-  long pct = map((long)raw, SOIL_DRY_RAW, SOIL_WET_RAW, 0, 100);   // dry reads high, wet reads low
-  return (uint8_t)constrain(pct, 0, 100);
+  return moistureToPercent(raw, SOIL_DRY_RAW, SOIL_WET_RAW);
 }
 
 // ------------------------------------------------------------------ downlink
@@ -124,7 +124,8 @@ void pollClassC() {
 void sendUplink() {
   uint16_t raw = readMoistureRaw();
   uint8_t pct = readMoisturePercent(raw);
-  uint8_t up[6] = { pct, (uint8_t)(relayIsOn ? 1 : 0), (uint8_t)(raw >> 8), (uint8_t)(raw & 0xFF), 0x7F, 0xFF };
+  uint8_t up[6];
+  packUplink(pct, relayIsOn, raw, up);
 
   static uint8_t down[RADIOLIB_LORAWAN_MAX_PAYLOAD_SIZE];
   size_t downLen = 0;
